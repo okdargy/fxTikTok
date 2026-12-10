@@ -47,9 +47,14 @@ function getCommonHeaders(): HeadersInit {
 }
 
 function processCookies(response: Response): void {
-  const cookieHeader = response.headers.get('set-cookie')
-  if (cookieHeader) {
-    const cookies = cookieParser(cookieHeader)
+  const headers = response.headers as Headers & { getSetCookie?: () => string[] }
+  const rawCookies =
+    typeof headers.getSetCookie === 'function'
+      ? headers.getSetCookie()
+      : cookieParser.splitCookiesString(response.headers.get('set-cookie') || '')
+
+  if (rawCookies.length > 0) {
+    const cookies = cookieParser(rawCookies)
     cookie.setCookies(cookies)
   }
 }
